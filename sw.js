@@ -1,4 +1,4 @@
-const CACHE_NAME = 'op2027-calendar-v1';
+const CACHE_NAME = 'op2027-calendar-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
