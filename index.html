@@ -920,7 +920,7 @@
       img.alt = `${m.name} 2027`;
       applyFrame();
 
-      document.getElementById('headerMonthShort').textContent = m.short;
+      if (state.view === 'calendar') document.getElementById('headerMonthShort').textContent = m.short;
       const cap = getMonthCaption(state.month);
       document.getElementById('stageEdition').textContent = `Edition ${m.num} · ${cap.edition}`;
       document.getElementById('stageSeason').textContent = cap.season;
