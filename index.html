@@ -56,13 +56,6 @@
       pointer-events: none;
       transition: opacity 0.35s ease;
     }
-    #immersiveHeroLayer.framing-on {
-      pointer-events: auto;
-      cursor: grab;
-      touch-action: none;
-      z-index: 15;
-    }
-    #immersiveHeroLayer.framing-on:active { cursor: grabbing; }
 
     #heroImg {
       width: 100%;
@@ -323,23 +316,6 @@
       </div>
     </header>
 
-    <!-- Framing Control Floating Card (shown when Adjust Photo is active) -->
-    <div id="frameToolbar" class="hidden fixed top-16 right-4 z-40 liquid-modal rounded-2xl p-4 w-64 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-white">Adjust Photo View</span>
-        <span id="zoomVal" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15" style="color: var(--accent);">100%</span>
-      </div>
-      <p class="text-[11px] text-slate-300 leading-snug">Drag the background artwork directly to frame what appears behind your dates.</p>
-      <label class="flex items-center gap-2 text-[11px] text-slate-200">
-        <span>Zoom</span>
-        <input id="zoomSlider" type="range" min="100" max="200" step="2" value="100" class="flex-1 accent-amber-400" />
-      </label>
-      <div class="flex gap-2 pt-0.5">
-        <button id="resetFrameBtn" type="button" class="flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white">Reset</button>
-        <button id="saveFrameBtn" type="button" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-slate-950" style="background: var(--accent);">Save</button>
-      </div>
-    </div>
-
     <!-- MAIN MOBILE-FIRST CALENDAR VIEW -->
     <main id="viewCalendar" class="max-w-lg sm:max-w-2xl lg:max-w-3xl w-full mx-auto px-3 sm:px-5 flex-1 flex flex-col pb-32">
       <!-- Open Breathing Space showing Full-Bleed Artwork + Crisp Single-Line Controls -->
@@ -349,9 +325,6 @@
           <p id="stageSeason" class="text-[11px] sm:text-xs text-white/95 font-medium truncate leading-tight mt-0.5">Winter &bull; Makara Transition</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="toggleFrameBtn" type="button" class="compact-pill px-2.5 py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold liquid-glass text-white hover:brightness-110 transition">
-            Adjust Photo
-          </button>
           <button id="exportPngBtn" type="button" class="compact-pill px-2.5 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-950 transition hover:brightness-110" style="background: var(--accent);">
             Share PNG
           </button>
@@ -782,7 +755,6 @@
       view: 'calendar',
       notes: loadJSON(STORE_KEY, []),
       frames: loadJSON(FRAME_KEY, {}),
-      framing: false,
       newNoteType: 'custom',
       pdfUrl: null,
       customPhotos: {}
@@ -936,8 +908,6 @@
       img.style.objectPosition = `${f.x}% ${f.y}%`;
       img.style.transform = `scale(${sx}, ${sy})`;
       img.style.transformOrigin = `${f.x}% ${f.y}%`;
-      document.getElementById('zoomSlider').value = f.zoom;
-      document.getElementById('zoomVal').textContent = `${f.zoom}%`;
     }
 
     function renderMonth() {
@@ -1155,38 +1125,6 @@
       state.selected = `2027-${pad(state.month + 1)}-01`;
       showView('calendar');
     }));
-
-    // Framing drag + zoom
-    const heroLayer = document.getElementById('immersiveHeroLayer');
-    let drag = false, sx = 0, sy = 0, fx0 = 50, fy0 = 50;
-    function setFraming(on) {
-      state.framing = on;
-      heroLayer.classList.toggle('framing-on', on);
-      document.getElementById('frameToolbar').classList.toggle('hidden', !on);
-      if (on) toast('Drag artwork & zoom, then tap Save');
-    }
-    document.getElementById('toggleFrameBtn').addEventListener('click', () => setFraming(!state.framing));
-    document.getElementById('saveFrameBtn').addEventListener('click', () => { saveJSON(FRAME_KEY, state.frames); setFraming(false); toast('Photo framing saved!'); });
-    document.getElementById('resetFrameBtn').addEventListener('click', () => { delete state.frames[state.month]; saveJSON(FRAME_KEY, state.frames); applyFrame(); toast('Reset to default'); });
-    document.getElementById('zoomSlider').addEventListener('input', e => {
-      state.frames[state.month] = { ...getFrame(state.month), zoom: Number(e.target.value) };
-      applyFrame();
-    });
-    function dStart(x, y) { if (!state.framing) return; drag = true; const f = getFrame(state.month); sx = x; sy = y; fx0 = f.x; fy0 = f.y; }
-    function dMove(x, y) {
-      if (!drag || !state.framing) return;
-      const dx = ((x - sx) / Math.max(1, window.innerWidth)) * 100;
-      const dy = ((y - sy) / Math.max(1, window.innerHeight)) * 100;
-      state.frames[state.month] = { x: Math.max(0, Math.min(100, fx0 - dx * 1.1)), y: Math.max(0, Math.min(100, fy0 - dy * 1.1)), zoom: getFrame(state.month).zoom };
-      applyFrame();
-    }
-    function dEnd() { if (drag) { drag = false; saveJSON(FRAME_KEY, state.frames); } }
-    heroLayer.addEventListener('mousedown', e => dStart(e.clientX, e.clientY));
-    window.addEventListener('mousemove', e => dMove(e.clientX, e.clientY));
-    window.addEventListener('mouseup', dEnd);
-    heroLayer.addEventListener('touchstart', e => { if (e.touches[0]) dStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    window.addEventListener('touchmove', e => { if (drag && e.touches[0]) dMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    window.addEventListener('touchend', dEnd);
 
     // Export Share PNG
     document.getElementById('exportPngBtn').addEventListener('click', () => {
