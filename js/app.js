@@ -523,6 +523,29 @@ const STORE_KEY = 'op_legendary_2027_notes';
 
     // UI Bindings
     document.getElementById('prevMonthBtn').addEventListener('click', () => { state.month = (state.month + 11) % 12; state.selected = `2027-${pad(state.month+1)}-01`; renderMonth(); });
+    // Touch swipe left/right to navigate months on calendar view
+    (function () {
+      const calView = document.getElementById('viewCalendar');
+      if (!calView) return;
+      let sx = 0, sy = 0, tracking = false;
+      calView.addEventListener('touchstart', e => {
+        if (state.view !== 'calendar' || !e.touches || e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+      calView.addEventListener('touchend', e => {
+        if (!tracking || state.view !== 'calendar' || !e.changedTouches || !e.changedTouches[0]) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          state.month = dx < 0 ? (state.month + 1) % 12 : (state.month + 11) % 12;
+          state.selected = `2027-${pad(state.month + 1)}-01`;
+          renderMonth();
+        }
+      }, { passive: true });
+    })();
     document.getElementById('nextMonthBtn').addEventListener('click', () => { state.month = (state.month + 1) % 12; state.selected = `2027-${pad(state.month+1)}-01`; renderMonth(); });
     document.getElementById('monthTitleBtn').addEventListener('click', () => showView('gallery'));
     document.getElementById('todayBtn').addEventListener('click', () => { state.month = 0; state.selected = TODAY; showView('calendar'); });
@@ -601,7 +624,7 @@ const STORE_KEY = 'op_legendary_2027_notes';
         req.onsuccess = () => {
           const cur = req.result;
           if (cur) { state.customPhotos[Number(cur.key)] = cur.value; cur.continue(); }
-          else { renderMonth(); if (state.view === 'gallery') renderGallery(); resolve(); }
+          else { if (state.view === 'calendar') renderMonth(); if (state.view === 'gallery') renderGallery(); resolve(); }
         };
         req.onerror = () => resolve();
       });
@@ -948,7 +971,7 @@ const STORE_KEY = 'op_legendary_2027_notes';
     });
 
     updateJobTxt();
-    renderMonth();
+    showView('gallery');
     loadAllCustomPhotos();
 
     // --- PWA Install Prompt (No App Store / Native App Required) ---
