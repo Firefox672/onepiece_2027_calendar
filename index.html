@@ -273,7 +273,7 @@
     }
   </style>
 </head>
-<body class="antialiased solid-view">
+<body class="antialiased">
   <!-- Full-bleed edge-to-edge immersive artwork layer (NO border, spans top through dates) -->
   <div id="immersiveHeroLayer">
     <img id="heroImg" src="" alt="" />
@@ -317,7 +317,7 @@
     </header>
 
     <!-- MAIN MOBILE-FIRST CALENDAR VIEW -->
-    <main id="viewCalendar" style="display:none;" class="hidden max-w-lg sm:max-w-2xl lg:max-w-3xl w-full mx-auto px-3 sm:px-5 flex-1 flex flex-col pb-32">
+    <main id="viewCalendar" class="max-w-lg sm:max-w-2xl lg:max-w-3xl w-full mx-auto px-3 sm:px-5 flex-1 flex flex-col pb-32">
       <!-- Open Breathing Space showing Full-Bleed Artwork + Crisp Single-Line Controls -->
       <div class="flex items-center justify-between gap-2 pt-12 sm:pt-20 pb-3 px-0.5">
         <div class="min-w-0 liquid-glass rounded-2xl px-3.5 py-2">
@@ -371,7 +371,7 @@
     </main>
 
     <!-- 12 POSTERS GALLERY VIEW -->
-    <section id="viewGallery" class="max-w-5xl w-full mx-auto px-4 pb-32 pt-5 space-y-5">
+    <section id="viewGallery" style="display:none;" class="hidden max-w-5xl w-full mx-auto px-4 pb-32 pt-5 space-y-5">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="font-serif-d font-bold text-2xl sm:text-3xl text-white">All 12 Monthly Posters</h2>
@@ -393,7 +393,7 @@
     </section>
 
     <!-- Floating Samsung-style Bottom Quick-Add Bar -->
-    <div id="fabWrap" style="display:none;" class="hidden fab-wrap fixed bottom-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
+    <div id="fabWrap" class="fab-wrap fixed bottom-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
       <button id="fabAddBtn" type="button" class="fab-add pointer-events-auto w-full max-w-xs sm:max-w-sm rounded-full px-5 py-3.5 flex items-center justify-between text-sm font-medium text-white/90 hover:brightness-110 transition">
         <span id="fabLabel">Add on 1 Jan</span>
         <span class="w-7 h-7 rounded-full flex items-center justify-center bg-white/12 text-white">
@@ -752,7 +752,7 @@
     const state = {
       month: 0,
       selected: TODAY,
-      view: 'gallery',
+      view: 'calendar',
       notes: loadJSON(STORE_KEY, []),
       frames: loadJSON(FRAME_KEY, {}),
       newNoteType: 'custom',
@@ -920,7 +920,7 @@
       img.alt = `${m.name} 2027`;
       applyFrame();
 
-      document.getElementById('headerMonthShort').textContent = m.short;
+      syncHeaderTitle();
       const cap = getMonthCaption(state.month);
       document.getElementById('stageEdition').textContent = `Edition ${m.num} · ${cap.edition}`;
       document.getElementById('stageSeason').textContent = cap.season;
@@ -1075,14 +1075,27 @@
       });
     }
 
+    function syncHeaderTitle() {
+      const titleEl = document.getElementById('headerMonthShort');
+      const yearSpan = document.querySelector('#monthTitleBtn span.block');
+      if (state.view === 'gallery') {
+        if (titleEl) titleEl.textContent = 'POSTERS';
+        if (yearSpan) yearSpan.textContent = '12 EDITIONS';
+      } else if (state.view === 'search') {
+        if (titleEl) titleEl.textContent = 'HOLIDAYS';
+        if (yearSpan) yearSpan.textContent = 'SEARCH 2027';
+      } else {
+        if (titleEl) titleEl.textContent = MONTHS[state.month].short;
+        if (yearSpan) yearSpan.textContent = '2027';
+      }
+    }
+
     function showView(v) {
       state.view = v;
       const calEl = document.getElementById('viewCalendar');
       const galEl = document.getElementById('viewGallery');
       const srchEl = document.getElementById('viewSearch');
       const fabEl = document.getElementById('fabWrap');
-      const stageBtn = document.getElementById('monthTitleBtn');
-
       calEl.classList.toggle('hidden', v !== 'calendar');
       calEl.style.display = v === 'calendar' ? 'flex' : 'none';
 
@@ -1097,17 +1110,7 @@
 
       document.body.classList.toggle('solid-view', v !== 'calendar');
 
-      const yearSpan = document.querySelector('#monthTitleBtn span.block');
-      if (v === 'calendar') {
-        document.getElementById('headerMonthShort').textContent = MONTHS[state.month].short;
-        if (yearSpan) yearSpan.textContent = '2027';
-      } else if (v === 'gallery') {
-        document.getElementById('headerMonthShort').textContent = 'POSTERS';
-        if (yearSpan) yearSpan.textContent = '12 EDITIONS';
-      } else if (v === 'search') {
-        document.getElementById('headerMonthShort').textContent = 'HOLIDAYS';
-        if (yearSpan) yearSpan.textContent = 'SEARCH 2027';
-      }
+      syncHeaderTitle();
 
       document.getElementById('menuDrawer').classList.add('hidden');
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1268,8 +1271,8 @@
     // UI Bindings
     document.getElementById('prevMonthBtn').addEventListener('click', () => { state.month = (state.month + 11) % 12; state.selected = `2027-${pad(state.month+1)}-01`; renderMonth(); });
     document.getElementById('nextMonthBtn').addEventListener('click', () => { state.month = (state.month + 1) % 12; state.selected = `2027-${pad(state.month+1)}-01`; renderMonth(); });
-    document.getElementById('monthTitleBtn').addEventListener('click', () => showView('gallery'));
-    document.getElementById('todayBtn').addEventListener('click', () => { state.month = 0; state.selected = TODAY; showView('calendar'); });
+    document.getElementById('monthTitleBtn').addEventListener('click', () => showView(state.view === 'calendar' ? 'gallery' : 'calendar'));
+    document.getElementById('todayBtn').addEventListener('click', () => { state.month = Math.max(0, Math.min(11, Number(TODAY.split('-')[1]) - 1)); state.selected = TODAY; showView('calendar'); });
     document.getElementById('openMenuBtn').addEventListener('click', () => document.getElementById('menuDrawer').classList.remove('hidden'));
     document.getElementById('closeMenuBtn').addEventListener('click', () => document.getElementById('menuDrawer').classList.add('hidden'));
     document.getElementById('menuDrawer').addEventListener('click', e => { if (e.target.id === 'menuDrawer') e.target.classList.add('hidden'); });
@@ -1345,7 +1348,7 @@
         req.onsuccess = () => {
           const cur = req.result;
           if (cur) { state.customPhotos[Number(cur.key)] = cur.value; cur.continue(); }
-          else { renderMonth(); if (state.view === 'gallery') renderGallery(); resolve(); }
+          else { renderMonth(); if (state.view === 'gallery') renderGallery(); if (state.view === 'search') renderSearch(); syncHeaderTitle(); resolve(); }
         };
         req.onerror = () => resolve();
       });
@@ -1693,7 +1696,7 @@
 
     updateJobTxt();
     renderMonth();
-    showView('gallery');
+    syncHeaderTitle();
     loadAllCustomPhotos();
 
     // --- PWA Install Prompt (No App Store / Native App Required) ---
