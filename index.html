@@ -273,7 +273,7 @@
     }
   </style>
 </head>
-<body class="antialiased solid-view">
+<body class="antialiased">
   <!-- Full-bleed edge-to-edge immersive artwork layer (NO border, spans top through dates) -->
   <div id="immersiveHeroLayer">
     <img id="heroImg" src="" alt="" />
@@ -317,7 +317,7 @@
     </header>
 
     <!-- MAIN MOBILE-FIRST CALENDAR VIEW -->
-    <main id="viewCalendar" style="display:none;" class="hidden max-w-lg sm:max-w-2xl lg:max-w-3xl w-full mx-auto px-3 sm:px-5 flex-1 flex flex-col pb-32">
+    <main id="viewCalendar" class="max-w-lg sm:max-w-2xl lg:max-w-3xl w-full mx-auto px-3 sm:px-5 flex-1 flex flex-col pb-32">
       <!-- Open Breathing Space showing Full-Bleed Artwork + Crisp Single-Line Controls -->
       <div class="flex items-center justify-between gap-2 pt-12 sm:pt-20 pb-3 px-0.5">
         <div class="min-w-0 liquid-glass rounded-2xl px-3.5 py-2">
@@ -371,7 +371,7 @@
     </main>
 
     <!-- 12 POSTERS GALLERY VIEW -->
-    <section id="viewGallery" class="max-w-5xl w-full mx-auto px-4 pb-32 pt-5 space-y-5">
+    <section id="viewGallery" style="display:none;" class="hidden max-w-5xl w-full mx-auto px-4 pb-32 pt-5 space-y-5">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="font-serif-d font-bold text-2xl sm:text-3xl text-white">All 12 Monthly Posters</h2>
@@ -393,7 +393,7 @@
     </section>
 
     <!-- Floating Samsung-style Bottom Quick-Add Bar -->
-    <div id="fabWrap" style="display:none;" class="hidden fab-wrap fixed bottom-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
+    <div id="fabWrap" class="fab-wrap fixed bottom-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
       <button id="fabAddBtn" type="button" class="fab-add pointer-events-auto w-full max-w-xs sm:max-w-sm rounded-full px-5 py-3.5 flex items-center justify-between text-sm font-medium text-white/90 hover:brightness-110 transition">
         <span id="fabLabel">Add on 1 Jan</span>
         <span class="w-7 h-7 rounded-full flex items-center justify-center bg-white/12 text-white">
@@ -752,7 +752,7 @@
     const state = {
       month: 0,
       selected: TODAY,
-      view: 'gallery',
+      view: 'calendar',
       notes: loadJSON(STORE_KEY, []),
       frames: loadJSON(FRAME_KEY, {}),
       newNoteType: 'custom',
@@ -920,7 +920,7 @@
       img.alt = `${m.name} 2027`;
       applyFrame();
 
-      if (state.view === 'calendar') document.getElementById('headerMonthShort').textContent = m.short;
+      document.getElementById('headerMonthShort').textContent = m.short;
       const cap = getMonthCaption(state.month);
       document.getElementById('stageEdition').textContent = `Edition ${m.num} · ${cap.edition}`;
       document.getElementById('stageSeason').textContent = cap.season;
@@ -1693,7 +1693,6 @@
 
     updateJobTxt();
     renderMonth();
-    showView('gallery');
     loadAllCustomPhotos();
 
     // --- PWA Install Prompt (No App Store / Native App Required) ---
