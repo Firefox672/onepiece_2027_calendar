@@ -920,7 +920,7 @@
       img.alt = `${m.name} 2027`;
       applyFrame();
 
-      document.getElementById('headerMonthShort').textContent = m.short;
+      if (state.view === 'calendar') document.getElementById('headerMonthShort').textContent = m.short;
       const cap = getMonthCaption(state.month);
       document.getElementById('stageEdition').textContent = `Edition ${m.num} · ${cap.edition}`;
       document.getElementById('stageSeason').textContent = cap.season;
@@ -954,7 +954,7 @@
 
         const bars = evs.slice(0, 2).map(e => `<span class="sam-bar bar-${e.c}"></span>`).join('');
         html += `
-          <button type="button" data-ds="${ds}" ${other ? 'disabled' : ''}
+          <button type="button" data-ds="${ds}" ${yy !== 2027 ? 'disabled' : ''}
                   class="sam-cell ${other ? 'is-other' : ''} ${isSun ? 'is-sun' : ''} ${isToday ? 'is-today' : ''} ${isSel && !other ? 'is-selected' : ''} ${hasHol ? 'is-hol' : ''}">
             <span class="sam-num">${dd}</span>
             <div class="sam-bars">${bars}</div>
@@ -966,8 +966,13 @@
       grid.innerHTML = html;
       grid.querySelectorAll('button[data-ds]:not([disabled])').forEach(b => {
         b.addEventListener('click', () => {
-          state.selected = b.dataset.ds;
-          renderMonth();
+          const ds = b.dataset.ds;
+          const [yy, mm] = ds.split('-').map(Number);
+          if (yy === 2027) {
+            state.month = mm - 1;
+            state.selected = ds;
+            renderMonth();
+          }
         });
       });
 
@@ -1267,6 +1272,29 @@
 
     // UI Bindings
     document.getElementById('prevMonthBtn').addEventListener('click', () => { state.month = (state.month + 11) % 12; state.selected = `2027-${pad(state.month+1)}-01`; renderMonth(); });
+    // Touch swipe left/right to navigate months on calendar view
+    (function () {
+      const calView = document.getElementById('viewCalendar');
+      if (!calView) return;
+      let sx = 0, sy = 0, tracking = false;
+      calView.addEventListener('touchstart', e => {
+        if (state.view !== 'calendar' || !e.touches || e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+      calView.addEventListener('touchend', e => {
+        if (!tracking || state.view !== 'calendar' || !e.changedTouches || !e.changedTouches[0]) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          state.month = dx < 0 ? (state.month + 1) % 12 : (state.month + 11) % 12;
+          state.selected = `2027-${pad(state.month + 1)}-01`;
+          renderMonth();
+        }
+      }, { passive: true });
+    })();
     document.getElementById('nextMonthBtn').addEventListener('click', () => { state.month = (state.month + 1) % 12; state.selected = `2027-${pad(state.month+1)}-01`; renderMonth(); });
     document.getElementById('monthTitleBtn').addEventListener('click', () => showView('gallery'));
     document.getElementById('todayBtn').addEventListener('click', () => { state.month = 0; state.selected = TODAY; showView('calendar'); });
@@ -1345,7 +1373,7 @@
         req.onsuccess = () => {
           const cur = req.result;
           if (cur) { state.customPhotos[Number(cur.key)] = cur.value; cur.continue(); }
-          else { renderMonth(); if (state.view === 'gallery') renderGallery(); resolve(); }
+          else { if (state.view === 'calendar') renderMonth(); if (state.view === 'gallery') renderGallery(); resolve(); }
         };
         req.onerror = () => resolve();
       });
