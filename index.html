@@ -137,27 +137,10 @@
     }
     .sam-cell.is-other {
       background: rgba(12,14,20,0.24);
-      border-color: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.05);
       box-shadow: none;
-      cursor: pointer;
     }
-    .sam-cell.is-other:hover {
-      background: rgba(255,255,255,0.12);
-      border-color: rgba(255,255,255,0.24);
-    }
-    .sam-cell.is-other:hover .sam-num { color: rgba(255,255,255,0.75); }
-    .sam-cell.is-other .sam-num { color: rgba(255,255,255,0.34); }
-
-    @keyframes calSlideFromRight {
-      0% { opacity: 0.35; transform: translateX(34px); }
-      100% { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes calSlideFromLeft {
-      0% { opacity: 0.35; transform: translateX(-34px); }
-      100% { opacity: 1; transform: translateX(0); }
-    }
-    #calendarGrid.slide-next { animation: calSlideFromRight 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
-    #calendarGrid.slide-prev { animation: calSlideFromLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sam-cell.is-other .sam-num { color: rgba(255,255,255,0.28); }
 
     .sam-cell.is-selected {
       border-color: rgba(255,255,255,0.68);
@@ -268,13 +251,6 @@
     }
     /* Fallback critical rules so layout survives if offline */
     .hidden { display: none !important; }
-    /* Completely hide all app-install UI when opened as a home-screen / standalone app */
-    @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
-      #headerInstallBtn, #menuInstallBtn, #installModal { display: none !important; }
-    }
-    html.is-standalone #headerInstallBtn,
-    html.is-standalone #menuInstallBtn,
-    html.is-standalone #installModal { display: none !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -297,7 +273,7 @@
     }
   </style>
 </head>
-<body class="antialiased">
+<body class="antialiased solid-view">
   <!-- Full-bleed edge-to-edge immersive artwork layer (NO border, spans top through dates) -->
   <div id="immersiveHeroLayer">
     <img id="heroImg" src="" alt="" />
@@ -318,8 +294,8 @@
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
           </button>
           <button id="monthTitleBtn" type="button" class="text-center px-2">
-            <span id="headerMonthShort" class="font-space font-bold text-xl tracking-[0.12em] uppercase text-white drop-shadow">JAN</span>
-            <span class="block text-[10px] font-semibold tracking-[0.14em] uppercase" style="color: var(--accent);">2027</span>
+            <span id="headerMonthShort" class="font-space font-bold text-xl tracking-[0.12em] uppercase text-white drop-shadow">POSTERS</span>
+            <span class="block text-[10px] font-semibold tracking-[0.14em] uppercase" style="color: var(--accent);">12 EDITIONS</span>
           </button>
           <button id="nextMonthBtn" type="button" aria-label="Next month" class="w-8 h-8 rounded-full bg-black/35 hover:bg-black/60 backdrop-blur-md flex items-center justify-center text-white/85 transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
@@ -341,7 +317,7 @@
     </header>
 
     <!-- MAIN MOBILE-FIRST CALENDAR VIEW -->
-    <main id="viewCalendar" class="max-w-lg sm:max-w-2xl lg:max-w-3xl w-full mx-auto px-3 sm:px-5 flex-1 flex flex-col pb-32">
+    <main id="viewCalendar" style="display:none;" class="hidden max-w-lg sm:max-w-2xl lg:max-w-3xl w-full mx-auto px-3 sm:px-5 flex-1 flex flex-col pb-32">
       <!-- Open Breathing Space showing Full-Bleed Artwork + Crisp Single-Line Controls -->
       <div class="flex items-center justify-between gap-2 pt-12 sm:pt-20 pb-3 px-0.5">
         <div class="min-w-0 liquid-glass rounded-2xl px-3.5 py-2">
@@ -395,7 +371,7 @@
     </main>
 
     <!-- 12 POSTERS GALLERY VIEW -->
-    <section id="viewGallery" style="display:none;" class="hidden max-w-5xl w-full mx-auto px-4 pb-32 pt-5 space-y-5">
+    <section id="viewGallery" class="max-w-5xl w-full mx-auto px-4 pb-32 pt-5 space-y-5">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="font-serif-d font-bold text-2xl sm:text-3xl text-white">All 12 Monthly Posters</h2>
@@ -417,7 +393,7 @@
     </section>
 
     <!-- Floating Samsung-style Bottom Quick-Add Bar -->
-    <div id="fabWrap" class="fab-wrap fixed bottom-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
+    <div id="fabWrap" style="display:none;" class="hidden fab-wrap fixed bottom-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
       <button id="fabAddBtn" type="button" class="fab-add pointer-events-auto w-full max-w-xs sm:max-w-sm rounded-full px-5 py-3.5 flex items-center justify-between text-sm font-medium text-white/90 hover:brightness-110 transition">
         <span id="fabLabel">Add on 1 Jan</span>
         <span class="w-7 h-7 rounded-full flex items-center justify-center bg-white/12 text-white">
@@ -776,7 +752,7 @@
     const state = {
       month: 0,
       selected: TODAY,
-      view: 'calendar',
+      view: 'gallery',
       notes: loadJSON(STORE_KEY, []),
       frames: loadJSON(FRAME_KEY, {}),
       newNoteType: 'custom',
@@ -970,7 +946,6 @@
           dd = i - firstDay + 1;
         }
         const ds = `${yy}-${pad(mm + 1)}-${pad(dd)}`;
-        const targetDs = `2027-${pad(mm + 1)}-${pad(dd)}`;
         const evs = other ? [] : evAll.filter(e => e.d === ds);
         const isSun = i % 7 === 0;
         const isToday = ds === TODAY;
@@ -979,8 +954,7 @@
 
         const bars = evs.slice(0, 2).map(e => `<span class="sam-bar bar-${e.c}"></span>`).join('');
         html += `
-          <button type="button" data-ds="${targetDs}" data-other="${other ? '1' : '0'}" data-mm="${mm}" data-yy="${yy}"
-                  title="${other ? 'Jump to ' + MONTHS[mm].name + ' ' + dd : ''}"
+          <button type="button" data-ds="${ds}" ${other ? 'disabled' : ''}
                   class="sam-cell ${other ? 'is-other' : ''} ${isSun ? 'is-sun' : ''} ${isToday ? 'is-today' : ''} ${isSel && !other ? 'is-selected' : ''} ${hasHol ? 'is-hol' : ''}">
             <span class="sam-num">${dd}</span>
             <div class="sam-bars">${bars}</div>
@@ -990,22 +964,10 @@
 
       const grid = document.getElementById('calendarGrid');
       grid.innerHTML = html;
-      grid.querySelectorAll('button[data-ds]').forEach(b => {
+      grid.querySelectorAll('button[data-ds]:not([disabled])').forEach(b => {
         b.addEventListener('click', () => {
-          if (window.__justSwiped) return;
-          const ds = b.dataset.ds;
-          if (b.dataset.other === '1') {
-            const targetMonth = Number(b.dataset.mm);
-            const targetYear = Number(b.dataset.yy);
-            let dir = 1;
-            if (targetYear < 2027) dir = -1;
-            else if (targetYear > 2027) dir = 1;
-            else dir = targetMonth > state.month ? 1 : -1;
-            goMonthTo(targetMonth, ds, dir);
-          } else {
-            state.selected = ds;
-            renderMonth();
-          }
+          state.selected = b.dataset.ds;
+          renderMonth();
         });
       });
 
@@ -1303,97 +1265,9 @@
     document.getElementById('viewPdfBtn').addEventListener('click', () => { document.getElementById('pdfFrame').src = state.pdfUrl; document.getElementById('pdfModal').classList.remove('hidden'); });
     document.getElementById('closePdfBtn').addEventListener('click', () => document.getElementById('pdfModal').classList.add('hidden'));
 
-    // Smooth circular month navigation (Jan 2027 <-> Dec 2027)
-    function animateGrid(dir) {
-      const g = document.getElementById('calendarGrid');
-      if (!g) return;
-      g.classList.remove('slide-next', 'slide-prev');
-      void g.offsetWidth;
-      g.classList.add(dir >= 0 ? 'slide-next' : 'slide-prev');
-    }
-
-    function goMonthTo(targetMonth, selectedDs, dir = 1) {
-      state.month = (targetMonth + 12) % 12;
-      state.selected = selectedDs || `2027-${pad(state.month + 1)}-01`;
-      renderMonth();
-      animateGrid(dir);
-    }
-
-    function goMonth(delta) {
-      const next = (state.month + delta + 12) % 12;
-      goMonthTo(next, `2027-${pad(next + 1)}-01`, delta);
-    }
-
-    // Horizontal touch swipe, mouse drag, and trackpad wheel navigation on calendar grid
-    (function setupHorizontalNav() {
-      const grid = document.getElementById('calendarGrid');
-      let startX = 0, startY = 0, tracking = false;
-      window.__justSwiped = false;
-
-      // Touch swipe (mobile)
-      grid.addEventListener('touchstart', e => {
-        if (state.view !== 'calendar' || !e.touches.length) return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        tracking = true;
-      }, { passive: true });
-
-      grid.addEventListener('touchend', e => {
-        if (!tracking || !e.changedTouches.length) return;
-        tracking = false;
-        const dx = e.changedTouches[0].clientX - startX;
-        const dy = e.changedTouches[0].clientY - startY;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          window.__justSwiped = true;
-          goMonth(dx < 0 ? 1 : -1);
-          setTimeout(() => { window.__justSwiped = false; }, 120);
-        }
-      }, { passive: true });
-
-      // Pointer drag swipe (desktop mouse)
-      let pDown = false, px = 0, py = 0;
-      grid.addEventListener('pointerdown', e => {
-        if (state.view !== 'calendar' || e.pointerType !== 'mouse') return;
-        pDown = true; px = e.clientX; py = e.clientY;
-      });
-      window.addEventListener('pointerup', e => {
-        if (!pDown) return;
-        pDown = false;
-        const dx = e.clientX - px;
-        const dy = e.clientY - py;
-        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-          window.__justSwiped = true;
-          goMonth(dx < 0 ? 1 : -1);
-          setTimeout(() => { window.__justSwiped = false; }, 150);
-        }
-      });
-
-      // Horizontal trackpad / mousewheel scroll
-      let lastWheel = 0;
-      grid.addEventListener('wheel', e => {
-        if (state.view !== 'calendar') return;
-        if (Math.abs(e.deltaX) > 22 && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-          const now = Date.now();
-          if (now - lastWheel < 420) return;
-          lastWheel = now;
-          e.preventDefault();
-          goMonth(e.deltaX > 0 ? 1 : -1);
-        }
-      }, { passive: false });
-
-      // Keyboard Left / Right arrows
-      document.addEventListener('keydown', e => {
-        if (state.view !== 'calendar') return;
-        const tag = (e.target && e.target.tagName) || '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (e.key === 'ArrowRight') goMonth(1);
-        if (e.key === 'ArrowLeft') goMonth(-1);
-      });
-    })();
-
     // UI Bindings
-    document.getElementById('prevMonthBtn').addEventListener('click', () => goMonth(-1));
-    document.getElementById('nextMonthBtn').addEventListener('click', () => goMonth(1));
+    document.getElementById('prevMonthBtn').addEventListener('click', () => { state.month = (state.month + 11) % 12; state.selected = `2027-${pad(state.month+1)}-01`; renderMonth(); });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => { state.month = (state.month + 1) % 12; state.selected = `2027-${pad(state.month+1)}-01`; renderMonth(); });
     document.getElementById('monthTitleBtn').addEventListener('click', () => showView('gallery'));
     document.getElementById('todayBtn').addEventListener('click', () => { state.month = 0; state.selected = TODAY; showView('calendar'); });
     document.getElementById('openMenuBtn').addEventListener('click', () => document.getElementById('menuDrawer').classList.remove('hidden'));
@@ -1819,57 +1693,37 @@
 
     updateJobTxt();
     renderMonth();
+    showView('gallery');
     loadAllCustomPhotos();
 
-    // --- PWA Install Prompt (Completely hidden when opened as a home-screen app) ---
+    // --- PWA Install Prompt (No App Store / Native App Required) ---
     let deferredInstallPrompt = null;
     const isStandaloneApp = () =>
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.matchMedia('(display-mode: fullscreen)').matches ||
-      window.matchMedia('(display-mode: minimal-ui)').matches ||
-      window.navigator.standalone === true ||
-      document.referrer.startsWith('android-app://');
+      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     const isIOS = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-
-    if (isStandaloneApp()) {
-      document.documentElement.classList.add('is-standalone');
-    }
 
     function updateInstallUI() {
       const titleEl = document.getElementById('menuInstallTitle');
       const subEl = document.getElementById('menuInstallSub');
       const hdrBtn = document.getElementById('headerInstallBtn');
-      const menuBtn = document.getElementById('menuInstallBtn');
-      const modal = document.getElementById('installModal');
-
       if (isStandaloneApp()) {
-        document.documentElement.classList.add('is-standalone');
+        if (titleEl) titleEl.textContent = 'App Installed';
+        if (subEl) subEl.textContent = 'Running in standalone mode';
         if (hdrBtn) hdrBtn.classList.add('hidden');
-        if (menuBtn) menuBtn.classList.add('hidden');
-        if (modal) modal.classList.add('hidden');
-        deferredInstallPrompt = null;
-        return;
-      }
-
-      document.documentElement.classList.remove('is-standalone');
-      if (menuBtn) menuBtn.classList.remove('hidden');
-      if (deferredInstallPrompt) {
+      } else if (deferredInstallPrompt) {
         if (titleEl) titleEl.textContent = 'Install App Now';
         if (subEl) subEl.textContent = 'One tap • Works offline on phone';
         if (hdrBtn) hdrBtn.classList.remove('hidden');
       } else if (isIOS()) {
         if (titleEl) titleEl.textContent = 'Add to Home Screen';
         if (subEl) subEl.textContent = 'Tap for iPhone Safari steps';
-        if (hdrBtn) hdrBtn.classList.remove('hidden');
       } else {
         if (titleEl) titleEl.textContent = 'Install App';
         if (subEl) subEl.textContent = 'Add to phone home screen';
-        if (hdrBtn) hdrBtn.classList.remove('hidden');
       }
     }
 
     function openInstallGuide() {
-      if (isStandaloneApp()) return;
       const modal = document.getElementById('installModal');
       const body = document.getElementById('installModalBody');
       if (!modal || !body) return;
@@ -1900,7 +1754,10 @@
     }
 
     async function triggerInstall() {
-      if (isStandaloneApp()) return;
+      if (isStandaloneApp()) {
+        toast('Already installed as an app!');
+        return;
+      }
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
@@ -1917,20 +1774,14 @@
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
-      if (isStandaloneApp()) return;
       deferredInstallPrompt = e;
       updateInstallUI();
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      document.documentElement.classList.add('is-standalone');
       updateInstallUI();
-    });
-
-    ['standalone', 'fullscreen', 'minimal-ui'].forEach((mode) => {
-      const mq = window.matchMedia(`(display-mode: ${mode})`);
-      if (mq && mq.addEventListener) mq.addEventListener('change', updateInstallUI);
+      toast('One Piece 2027 installed!');
     });
 
     document.getElementById('menuInstallBtn')?.addEventListener('click', triggerInstall);
