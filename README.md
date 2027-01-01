@@ -1,22 +1,29 @@
-# One Piece 2027 Immersive Calendar (GitHub Pages + Installable PWA)
+# One Piece 2027 — Immersive Calendar (Modular Edition)
 
-This folder is ready to deploy straight to **GitHub Pages**. Once deployed over HTTPS, users on Android (Chrome, Samsung Internet, Edge) and iPhone (Safari) can install it directly as a full-screen mobile app from the **Install App** button inside the menu bar — no Play Store or native app build required.
+A mobile-first, iOS Liquid Glass-styled 2027 calendar with Andhra Pradesh holidays (`G.O.Rt.No. 2231`), 12 monthly One Piece posters, custom photo framing, job calendar/PDF import, and PWA install support.
 
-## Contents
-- `index.html` — Full interactive calendar with all 12 enhanced posters embedded
-- `manifest.json` — Web App Manifest (standalone mobile app config)
-- `sw.js` — Service Worker for offline caching and install prompt support
-- `icons/` — App icons (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`)
-- `.nojekyll` — Ensures GitHub Pages serves all files as-is
+## Folder Structure
 
-## Deploy to GitHub Pages (No coding required)
-1. Sign in to GitHub and click **New repository** (name it e.g. `one-piece-2027-calendar`, set to **Public**).
-2. Click **uploading an existing file** and drag all files **inside** this folder (`index.html`, `manifest.json`, `sw.js`, `.nojekyll`, `icons/`, and `README.md`) into the repository.
-3. Click **Commit changes**.
-4. Go to **Settings → Pages**.
-5. Under **Build and deployment → Source**, choose **Deploy from a branch**, pick **`main`** and **`/ (root)`**, then click **Save**.
-6. Wait ~1–2 minutes. Your live link will be `https://<your-username>.github.io/one-piece-2027-calendar/`.
+```text
+One_Piece_2027_Calendar/
+├── .nojekyll
+├── README.md
+├── index.html          # Clean HTML structure linking external CSS & JS
+├── manifest.json       # PWA manifest
+├── sw.js               # Service worker caching all modular assets & images
+├── css/
+│   └── styles.css      # Theme, iOS Liquid Glass tiles, weekday glass bar, print styles
+├── js/
+│   ├── data.js         # MONTHS metadata (linked to images/*.webp), WEEKDAYS, BASE_EVENTS
+│   └── app.js          # Calendar rendering, search, gallery, custom photos, import/export
+├── images/
+│   ├── 01_jan.webp ... 12_dec.webp   # 12 enhanced monthly artwork files
+└── icons/
+    ├── apple-touch-icon.png
+    ├── icon-192.png
+    └── icon-512.png
+```
 
-## Installing as an App on Phone
-- **Android (Chrome / Samsung Internet / Edge):** Open your live link, tap the **menu button (☰)** → **Install App** (or the download icon in the top header) to trigger the native install prompt.
-- **iPhone / iPad (Safari):** Open your live link, tap **Share** → **Add to Home Screen** (also accessible from **☰ → Add to Home Screen**).
+## Running Locally or Hosting
+
+Because images, CSS, JS, and the service worker are separate files, open this folder via a local web server (for example **VS Code Live Server** or `python3 -m http.server`) or deploy directly to **GitHub Pages** / **Netlify** / **Vercel**.

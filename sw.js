@@ -1,11 +1,26 @@
-const CACHE_NAME = 'op2027-calendar-v1';
+const CACHE_NAME = 'op2027-calendar-v2';
 const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./css/styles.css",
+  "./js/data.js",
+  "./js/app.js",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/apple-touch-icon.png",
+  "./images/01_jan.webp",
+  "./images/02_feb.webp",
+  "./images/03_mar.webp",
+  "./images/04_apr.webp",
+  "./images/05_may.webp",
+  "./images/06_jun.webp",
+  "./images/07_jul.webp",
+  "./images/08_aug.webp",
+  "./images/09_sep.webp",
+  "./images/10_oct.webp",
+  "./images/11_nov.webp",
+  "./images/12_dec.webp"
 ];
 
 self.addEventListener('install', (event) => {
